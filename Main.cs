@@ -1,6 +1,7 @@
 using ManagedCommon;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using Wox.Plugin;
@@ -40,9 +41,6 @@ namespace PowerToysRunGlazeWM
         /// <returns>A filtered list, can be empty when nothing was found.</returns>
         public List<Result> Query(Query query)
         {
-            var queryService = new QueryService();
-            var windows = queryService.Query();
-
             // var search = query.Search;
 
             // var results = new List<Result>
@@ -63,8 +61,25 @@ namespace PowerToysRunGlazeWM
             //     }
             // };
 
+            var queryService = new QueryService();
+            var windows = queryService.Query();
+            var search = query.Search?.Trim() ?? string.Empty;
+
             var results = new List<Result>();
-            // Add window results from QueryService
+            if (search.Length > 0)
+            {
+                windows = [.. windows.Where(window => window.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                                              window.Workspace.Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(window =>
+                        string.Equals(window.Title, search, StringComparison.OrdinalIgnoreCase)) // Exact match for title first
+                    .ThenByDescending(window =>
+                        window.Title.StartsWith(search, StringComparison.OrdinalIgnoreCase)) // Then StartsWith Second
+                    .ThenBy(window =>
+                        window.Title.IndexOf(search,
+                            StringComparison
+                                .OrdinalIgnoreCase))];
+                ;
+            }
             foreach (var window in windows)
             {
                 results.Add(new Result
@@ -72,7 +87,7 @@ namespace PowerToysRunGlazeWM
                     QueryTextDisplay = window.Title,
                     IcoPath = IconPath,
                     Title = window.Title,
-                    SubTitle = $"Handle: {window.Handle}",
+                    SubTitle = $"Workspace: {window.Workspace}",
                     ToolTipData = new ToolTipData(window.Title, $"Window Handle: {window.Handle}"),
                     Action = _ =>
                     {

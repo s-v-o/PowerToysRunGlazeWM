@@ -9,6 +9,7 @@ namespace PowerToysRunGlazeWM
   {
     public string Title { get; set; }
     public int Handle { get; set; }
+    public string Workspace { get; internal set; }
   }
 
   public class QueryService
@@ -21,7 +22,7 @@ namespace PowerToysRunGlazeWM
         StartInfo = new ProcessStartInfo
         {
           FileName = @"C:\Program Files\glzr.io\GlazeWM\cli\glazewm.exe",
-          Arguments = "query windows",
+          Arguments = "query workspaces",
           RedirectStandardOutput = true,
           UseShellExecute = false,
           CreateNoWindow = true
@@ -36,17 +37,21 @@ namespace PowerToysRunGlazeWM
 
       using (JsonDocument doc = JsonDocument.Parse(output))
       {
-        var windows = doc.RootElement.GetProperty("data").GetProperty("windows");
-        foreach (var window in windows.EnumerateArray())
+        var workspaces = doc.RootElement.GetProperty("data").GetProperty("workspaces");
+        foreach (var workspace in workspaces.EnumerateArray())
         {
-          if (window.GetProperty("type").GetString() == "window")
+          var windows = workspace.GetProperty("children");
+          foreach (var window in windows.EnumerateArray())
           {
-            result.Add(new WindowInfo
+            if (window.GetProperty("type").GetString() == "window")
             {
-              Title = window.GetProperty("title").GetString(),
-              Handle = window.GetProperty("handle").GetInt32()
-              //Handle = window.GetProperty("handle").GetInt32()
-            });
+              result.Add(new WindowInfo
+              {
+                Title = window.GetProperty("title").GetString(),
+                Handle = window.GetProperty("handle").GetInt32(),
+                Workspace = workspace.GetProperty("name").GetString()
+              });
+            }
           }
         }
       }
