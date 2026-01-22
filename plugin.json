@@ -1,0 +1,14 @@
+{
+  "ID": "A26B7AED5AD84CAFA5652FD42035D3FC",
+  "ActionKeyword": "glaze",
+  "IsGlobal": false,
+  "Name": "Power Toys Run Plugin: GlazeWM",
+  "Author": "s-v-o",
+  "Version": "0.0.1",
+  "Language": "csharp",
+  "Website": "https://github.com/s-v-o/PowerToysRunGlazeWM",
+  "ExecuteFileName": "PowerToysRunGlazeWM.dll",
+  "IcoPathDark": "Images\\powertoysrunglazewm.dark.png",
+  "IcoPathLight": "Images\\powertoysrunglazewm.light.png",
+  "DynamicLoading": false
+}
