@@ -20,12 +20,12 @@ namespace PowerToysRunGlazeWM
         /// <summary>
         /// Name of the plugin.
         /// </summary>
-        public string Name => "PowerToysRunGlazeWM";
+        public string Name => "GlazeWM";
 
         /// <summary>
         /// Description of the plugin.
         /// </summary>
-        public string Description => "PowerToysRunGlazeWM Description";
+        public string Description => "Access GlazeWM";
 
         private PluginInitContext Context { get; set; }
 
@@ -40,25 +40,50 @@ namespace PowerToysRunGlazeWM
         /// <returns>A filtered list, can be empty when nothing was found.</returns>
         public List<Result> Query(Query query)
         {
-            var search = query.Search;
+            var queryService = new QueryService();
+            var windows = queryService.Query();
 
-            return
-            [
-                new Result
+            // var search = query.Search;
+
+            // var results = new List<Result>
+            // {
+            //     new Result
+            //     {
+            //         QueryTextDisplay = search,
+            //         IcoPath = IconPath,
+            //         Title = "Title: " + search,
+            //         SubTitle = "SubTitle",
+            //         ToolTipData = new ToolTipData("Title", "Text"),
+            //         Action = _ =>
+            //         {
+            //             Clipboard.SetDataObject(search);
+            //             return true;
+            //         },
+            //         ContextData = search,
+            //     }
+            // };
+
+            var results = new List<Result>();
+            // Add window results from QueryService
+            foreach (var window in windows)
+            {
+                results.Add(new Result
                 {
-                    QueryTextDisplay = search,
+                    QueryTextDisplay = window.Title,
                     IcoPath = IconPath,
-                    Title = "Title: " + search,
-                    SubTitle = "SubTitle",
-                    ToolTipData = new ToolTipData("Title", "Text"),
+                    Title = window.Title,
+                    SubTitle = $"Handle: {window.Handle}",
+                    ToolTipData = new ToolTipData(window.Title, $"Window Handle: {window.Handle}"),
                     Action = _ =>
                     {
-                        Clipboard.SetDataObject(search);
+                        Clipboard.SetDataObject(window.Title);
                         return true;
                     },
-                    ContextData = search,
-                }
-            ];
+                    ContextData = window,
+                });
+            }
+
+            return results;
         }
 
         /// <summary>
