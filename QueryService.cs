@@ -47,7 +47,7 @@ namespace PowerToysRunGlazeWM
             {
               result.Add(new WindowInfo
               {
-                Title = window.GetProperty("title").GetString(),
+                Title = window.GetProperty("title").GetString() ?? "Untitled",
                 Handle = window.GetProperty("handle").GetInt32(),
                 Workspace = workspace.GetProperty("name").GetString()
               });

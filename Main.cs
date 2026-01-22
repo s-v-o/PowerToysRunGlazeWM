@@ -2,6 +2,7 @@ using ManagedCommon;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using Wox.Plugin;
@@ -33,6 +34,11 @@ namespace PowerToysRunGlazeWM
         private string IconPath { get; set; }
 
         private bool Disposed { get; set; }
+
+        [DllImport("user32.dll")]
+        static extern bool SetForegroundWindow(IntPtr hWnd);
+
+
 
         /// <summary>
         /// Return a filtered list, based on the given query.
@@ -66,7 +72,7 @@ namespace PowerToysRunGlazeWM
             var search = query.Search?.Trim() ?? string.Empty;
 
             var results = new List<Result>();
-            if (search.Length > 0)
+            if (search != string.Empty)
             {
                 windows = [.. windows.Where(window => window.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                                               window.Workspace.Contains(search, StringComparison.OrdinalIgnoreCase))
@@ -92,6 +98,7 @@ namespace PowerToysRunGlazeWM
                     Action = _ =>
                     {
                         Clipboard.SetDataObject(window.Title);
+                        SetForegroundWindow(new IntPtr(window.Handle));
                         return true;
                     },
                     ContextData = window,
